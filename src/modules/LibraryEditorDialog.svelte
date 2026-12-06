@@ -86,7 +86,6 @@
   description={`${flowPhrases.length} 条流程词 · ${fillerCount} 条万能句`}
   labelledBy="editor-title"
   maxWidth="sm:max-w-lg"
-  zIndex="z-50"
   panelClass={`flex max-h-[92svh] flex-col overflow-hidden rounded-2xl ${theme === 'dark' ? 'bg-[#09090b]' : ''}`}
   contentClass="flex min-h-0 flex-1 flex-col p-4"
   on:close={() => dispatch('close')}

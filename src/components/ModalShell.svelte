@@ -1,6 +1,5 @@
 <script lang="ts">
-  import { createEventDispatcher } from 'svelte'
-  import { fade, fly } from 'svelte/transition'
+  import { createEventDispatcher, onMount } from 'svelte'
   import { X } from 'lucide-svelte'
 
   interface $$Slots {
@@ -14,37 +13,32 @@
   export let description = ''
   export let labelledBy: string
   export let maxWidth = 'sm:max-w-sm'
-  export let zIndex = 'z-40'
   export let panelClass = ''
   export let contentClass = 'p-4'
 
   const dispatch = createEventDispatcher<{
     close: void
   }>()
+  let dialog: HTMLDialogElement
+
+  onMount(() => {
+    const mountedDialog = dialog
+    mountedDialog.showModal()
+    return () => mountedDialog.close()
+  })
 </script>
 
-<div class={`fixed inset-0 ${zIndex} flex items-end p-3 sm:items-center sm:justify-center`}>
-  <button
-    class="absolute inset-0 bg-black/60 backdrop-blur-md"
-    type="button"
-    aria-label={`关闭${title}`}
-    on:click={() => dispatch('close')}
-    transition:fade={{ duration: 160 }}
-  ></button>
-  <div
-    class="pointer-events-none absolute inset-0 bg-[linear-gradient(135deg,rgba(34,197,94,0.14),transparent_34%),linear-gradient(225deg,rgba(6,182,212,0.12),transparent_38%),linear-gradient(180deg,transparent,rgba(255,255,255,0.04))]"
-    transition:fade={{ duration: 220 }}
-  ></div>
-  <div
-    class={`relative w-full rounded-xl border shadow-2xl will-change-[transform,opacity] ${maxWidth} ${
-      theme === 'dark' ? 'border-white/10 bg-zinc-950 text-zinc-100' : 'border-zinc-200 bg-white text-zinc-950'
-    } ${panelClass}`}
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby={labelledBy}
-    in:fly={{ y: 22, duration: 180 }}
-    out:fly={{ y: 14, duration: 120 }}
-  >
+<dialog
+  bind:this={dialog}
+  class={`fixed inset-0 m-auto mb-3 w-[calc(100%_-_1.5rem)] max-w-none max-h-[calc(100dvh_-_1.5rem)] rounded-xl border p-0 shadow-2xl sm:m-auto ${maxWidth} ${
+    theme === 'dark' ? 'border-white/10 bg-zinc-950 text-zinc-100' : 'border-zinc-200 bg-white text-zinc-950'
+  } ${panelClass}`}
+  aria-labelledby={labelledBy}
+  on:close={() => dispatch('close')}
+  on:pointerup={(event) => {
+    if (event.target === dialog) dialog.close()
+  }}
+>
     <div class={contentClass}>
       <div class="mb-4 flex items-center justify-between">
         <div>
@@ -57,7 +51,7 @@
           class="grid size-9 place-items-center rounded-full"
           type="button"
           aria-label="关闭"
-          on:click={() => dispatch('close')}
+          on:click={() => dialog.close()}
         >
           <X size={18} />
         </button>
@@ -65,5 +59,11 @@
 
       <slot />
     </div>
-  </div>
-</div>
+</dialog>
+
+<style>
+  dialog::backdrop {
+    background: rgb(0 0 0 / 60%);
+    backdrop-filter: blur(12px);
+  }
+</style>

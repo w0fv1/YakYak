@@ -1,10 +1,11 @@
+import shutil
 import subprocess
 import time
 import unittest
 import urllib.request
 
 try:
-    from playwright.sync_api import sync_playwright
+    from playwright.sync_api import expect, sync_playwright
 except ImportError:  # pragma: no cover
     sync_playwright = None
 
@@ -22,9 +23,10 @@ class YakYakE2ETest(unittest.TestCase):
         if sync_playwright is None:
             raise unittest.SkipTest("Install Playwright first: pip install playwright && playwright install chromium")
 
-        subprocess.run(["corepack", "pnpm", "build"], check=True)
+        pnpm = shutil.which("pnpm") or "pnpm"
+        subprocess.run([pnpm, "build"], check=True)
         cls.server = subprocess.Popen(
-            ["corepack", "pnpm", "preview", "--", "--host", "127.0.0.1", "--port", "4173"],
+            [pnpm, "preview", "--host", "127.0.0.1", "--port", "4173"],
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
         )
@@ -80,6 +82,29 @@ class YakYakE2ETest(unittest.TestCase):
             self.assertTrue(page.get_by_role("heading", name="系统").is_visible())
             self.assertTrue(page.get_by_role("button", name="添加到主屏幕 浏览器菜单也可以添加").is_visible())
             self.assertTrue(page.get_by_role("button", name="引导 / 帮助 重新查看 YakYak 的使用方式").is_visible())
+        finally:
+            context.close()
+
+    def test_escape_closes_only_the_active_dialog_and_restores_focus(self):
+        context, page = self.new_page()
+        try:
+            page.get_by_role("button", name="Close", exact=True).click()
+            trigger = page.get_by_role("button", name="系统", exact=True)
+            trigger.focus()
+            trigger.press("Enter")
+            settings = page.get_by_role("dialog", name="系统")
+            expect(settings.get_by_role("button", name="关闭", exact=True)).to_be_focused()
+            restore = settings.get_by_role("button", name="恢复默认", exact=False)
+            restore.focus()
+            restore.press("Enter")
+            confirm = page.get_by_role("dialog", name="恢复默认")
+            expect(confirm.get_by_role("button", name="关闭", exact=True)).to_be_focused()
+            page.keyboard.press("Escape")
+            expect(confirm).to_be_hidden()
+            expect(restore).to_be_focused()
+            page.keyboard.press("Escape")
+            expect(settings).to_be_hidden()
+            expect(trigger).to_be_focused()
         finally:
             context.close()
 
