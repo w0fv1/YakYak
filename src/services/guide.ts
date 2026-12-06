@@ -103,12 +103,14 @@ export function createYakYakGuide(
   theme: ThemeMode,
   steps: DriveStep[],
   options: {
+    dialog?: HTMLDialogElement
     doneText?: string
     onFinished?: () => void
     onDestroyed?: () => void
   } = {},
 ) {
   let guide: Driver | undefined
+  const { dialog } = options
 
   guide = driver({
     steps,
@@ -126,6 +128,15 @@ export function createYakYakGuide(
     nextBtnText: '下一步',
     prevBtnText: '上一步',
     doneBtnText: options.doneText ?? '知道了',
+    onHighlightStarted: dialog && ((_element, _step, { state }) => {
+      const previousPopover = state.popover?.wrapper
+      if (previousPopover?.parentElement === dialog) document.body.append(previousPopover)
+    }),
+    onPopoverRender: dialog && (({ wrapper }) => dialog.append(wrapper)),
+    onHighlighted: dialog && (() => {
+      const overlay = document.body.querySelector(':scope > svg.driver-overlay')
+      if (overlay) dialog.prepend(overlay)
+    }),
     onDestroyed: () => {
       const activeIndex = guide?.getActiveIndex()
       options.onDestroyed?.()

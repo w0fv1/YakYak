@@ -118,6 +118,25 @@ class YakYakE2ETest(unittest.TestCase):
         finally:
             context.close()
 
+    def test_editor_tour_remains_interactive_in_modal(self):
+        context, page = self.new_page()
+        try:
+            page.get_by_role("button", name="Close", exact=True).click()
+            page.get_by_role("button", name="编辑词库", exact=True).click()
+            guide = page.locator(".driver-popover")
+            expect(guide.get_by_text("两类词库", exact=True)).to_be_visible()
+            guide.get_by_role("button", name="下一步", exact=True).click(timeout=3000)
+            expect(guide.get_by_text("快速新增", exact=True)).to_be_visible()
+            guide.get_by_role("button", name="下一步", exact=True).click()
+            expect(guide.get_by_text("整理顺序", exact=True)).to_be_visible()
+            guide.get_by_role("button", name="知道了", exact=True).click()
+            expect(guide).to_be_hidden()
+            expect(page.get_by_role("dialog")).to_be_visible()
+            page.keyboard.press("Escape")
+            expect(page.get_by_role("dialog")).to_be_hidden()
+        finally:
+            context.close()
+
 
 if __name__ == "__main__":
     unittest.main()
