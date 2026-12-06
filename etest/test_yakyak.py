@@ -1,3 +1,4 @@
+from datetime import datetime, timedelta, timezone
 import shutil
 import subprocess
 import time
@@ -127,6 +128,8 @@ class YakYakE2ETest(unittest.TestCase):
             expect(guide.get_by_text("两类词库", exact=True)).to_be_visible()
             guide.get_by_role("button", name="下一步", exact=True).click(timeout=3000)
             expect(guide.get_by_text("快速新增", exact=True)).to_be_visible()
+            page.wait_for_timeout(1000)
+            expect(guide.get_by_text("快速新增", exact=True)).to_be_visible()
             guide.get_by_role("button", name="下一步", exact=True).click()
             expect(guide.get_by_text("整理顺序", exact=True)).to_be_visible()
             guide.get_by_role("button", name="知道了", exact=True).click()
@@ -134,6 +137,27 @@ class YakYakE2ETest(unittest.TestCase):
             expect(page.get_by_role("dialog")).to_be_visible()
             page.keyboard.press("Escape")
             expect(page.get_by_role("dialog")).to_be_hidden()
+        finally:
+            context.close()
+
+    def test_startup_tour_leaves_an_early_editor_open(self):
+        context = self.browser.new_context()
+        page = context.new_page()
+        try:
+            epoch = datetime(2026, 1, 1, tzinfo=timezone.utc)
+            page.clock.install(time=epoch)
+            page.clock.pause_at(epoch + timedelta(seconds=1))
+            page.goto(BASE_URL)
+            editor = page.get_by_role("button", name="编辑词库", exact=True)
+            editor.focus()
+            editor.press("Enter")
+            page.clock.run_for(240)
+            dialog = page.get_by_role("dialog", name="编辑词库", exact=True)
+            guide = dialog.locator(".driver-popover")
+            expect(guide.get_by_text("两类词库", exact=True)).to_be_visible()
+            page.clock.run_for(1500)
+            expect(dialog).to_be_visible()
+            expect(guide.get_by_text("两类词库", exact=True)).to_be_visible()
         finally:
             context.close()
 

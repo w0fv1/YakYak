@@ -125,7 +125,10 @@
     clearLegacyStorage()
 
     if (shouldAutoStartGuide) {
-      window.setTimeout(() => startMainGuide(false), 420)
+      window.setTimeout(() => {
+        if (activeGuide || isSystemOpen || isRestoreDefaultsOpen || isDataOpen || isTimerOpen || isEditOpen) return
+        startMainGuide(false)
+      }, 420)
     }
   }
 
