@@ -125,7 +125,10 @@
     clearLegacyStorage()
 
     if (shouldAutoStartGuide) {
-      window.setTimeout(() => startMainGuide(false), 420)
+      window.setTimeout(() => {
+        if (activeGuide || isSystemOpen || isRestoreDefaultsOpen || isDataOpen || isTimerOpen || isEditOpen) return
+        startMainGuide(false)
+      }, 420)
     }
   }
 
@@ -215,9 +218,12 @@
 
   function startEditorGuide() {
     if (!isEditOpen || guideState.editorHintSeen) return
+    const dialog = document.querySelector('[data-guide="editor-tabs"]')?.closest('dialog')
+    if (!dialog?.open) return
 
     activeGuide?.destroy()
     activeGuide = createYakYakGuide(theme, getEditorGuideSteps(), {
+      dialog,
       doneText: '知道了',
       onDestroyed: () => {
         activeGuide = undefined
@@ -328,6 +334,11 @@
     if (shouldShowEditorGuide) {
       void afterDomUpdate().then(() => window.setTimeout(startEditorGuide, 180))
     }
+  }
+
+  function closeEditor() {
+    activeGuide?.destroy()
+    isEditOpen = false
   }
 
   function addFlowLine(text: string) {
@@ -481,9 +492,9 @@
     {flowPhrases}
     {fillerLines}
     fillerCount={fillerPhrases.length}
-    on:close={() => (isEditOpen = false)}
+    on:close={closeEditor}
     on:save={() => {
-      isEditOpen = false
+      closeEditor()
       saveSnapshotNow()
     }}
     on:addFlow={(event) => addFlowLine(event.detail)}

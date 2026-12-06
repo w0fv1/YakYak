@@ -17,7 +17,6 @@
   title="恢复默认"
   description="这会覆盖当前倒计时、主题、流程词和万能句。"
   labelledBy="restore-defaults-title"
-  zIndex="z-[60]"
   on:close={() => dispatch('cancel')}
 >
   <div
