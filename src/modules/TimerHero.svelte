@@ -56,7 +56,7 @@
     </button>
 
     <div
-      class={`absolute -right-3 top-3 inline-flex translate-x-1/2 items-center gap-1 rounded-full px-3 py-1 text-xs font-bold shadow-lg ${
+      class={`absolute -right-3 top-3 yak-pill yak-pill--duration translate-x-1/2 gap-1 text-xs font-bold shadow-lg ${
         isWarning
           ? 'bg-red-500/15 text-red-400'
           : theme === 'dark'
@@ -65,7 +65,7 @@
       }`}
       data-guide="duration-tag"
     >
-      <TimerReset size={14} />
+      <TimerReset aria-hidden="true" />
       {duration}s
     </div>
   </div>

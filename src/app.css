@@ -124,7 +124,6 @@
   }
 
   .driver-popover.yakyak-driver button {
-    @apply rounded-full border-0 px-3 py-[7px] text-xs font-black leading-none;
     border: 0 !important;
     box-shadow: none !important;
     outline: 0 !important;
@@ -271,4 +270,58 @@
   &::-webkit-scrollbar {
     display: none;
   }
+}
+
+.yak-pill,
+.driver-popover.yakyak-driver .driver-popover-navigation-btns button {
+  --yak-pill-block-padding: 0.25rem;
+  --yak-pill-border-size: 0px;
+  --yak-pill-text-padding: 0.75rem;
+  --yak-pill-radius: calc(0.5lh + var(--yak-pill-block-padding) + var(--yak-pill-border-size));
+  --yak-pill-text-inset: calc(var(--yak-pill-text-padding) + var(--yak-pill-radius) * 0.2146);
+  display: inline-flex;
+  align-items: center;
+  max-inline-size: 100%;
+  padding-block: var(--yak-pill-block-padding);
+  padding-inline: var(--yak-pill-text-inset);
+  border-radius: 9999px;
+}
+
+.yak-pill--author {
+  --yak-pill-border-size: 1px;
+  --yak-pill-text-padding: 0.5rem;
+}
+
+.yak-pill--duration {
+  --yak-pill-icon-size: 0.875rem;
+}
+
+.yak-pill--action {
+  --yak-pill-block-padding: 0.5rem;
+  --yak-pill-icon-size: 1rem;
+  --yak-pill-text-padding: 1rem;
+}
+
+.yak-pill--duration,
+.yak-pill--action {
+  padding-inline-start: calc(var(--yak-pill-radius) - var(--yak-pill-icon-size) / 2);
+}
+
+.yak-pill--duration > svg,
+.yak-pill--action > svg {
+  flex: 0 0 auto;
+  inline-size: var(--yak-pill-icon-size);
+  block-size: var(--yak-pill-icon-size);
+}
+
+.driver-popover.yakyak-driver .driver-popover-navigation-btns button {
+  --yak-pill-block-padding: 0.4375rem;
+  font-size: 0.75rem;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.driver-popover.yakyak-driver .driver-popover-navigation-btns button:focus-visible {
+  outline: 2px solid currentColor !important;
+  outline-offset: 2px;
 }
