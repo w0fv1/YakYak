@@ -242,13 +242,13 @@
             <p class="mt-1 text-xs font-semibold opacity-75">重来后会恢复本轮流程词。</p>
           </div>
           <button
-            class={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold ${
+            class={`yak-pill yak-pill--action gap-2 text-sm font-bold ${
               theme === 'dark' ? 'bg-emerald-400 text-zinc-950' : 'bg-emerald-600 text-white'
             }`}
             type="button"
             on:click={() => dispatch('reset')}
           >
-            <RefreshCcw size={16} />
+            <RefreshCcw aria-hidden="true" />
             本轮重来
           </button>
         </div>
@@ -267,13 +267,13 @@
             <p class="mt-1 text-xs font-semibold opacity-75">去编辑词库添加本轮要讲的内容。</p>
           </div>
           <button
-            class={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold ${
+            class={`yak-pill yak-pill--action gap-2 text-sm font-bold ${
               theme === 'dark' ? 'bg-cyan-400 text-zinc-950' : 'bg-cyan-600 text-white'
             }`}
             type="button"
             on:click={() => dispatch('edit')}
           >
-            <Pencil size={16} />
+            <Pencil aria-hidden="true" />
             编辑流程词
           </button>
         </div>
