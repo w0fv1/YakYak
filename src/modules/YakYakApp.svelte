@@ -296,7 +296,8 @@
         duration: snapshot.duration,
       }
       isDataOpen = true
-    } catch {
+    } catch (error) {
+      console.error('导入失败', error)
       toast.error('导入失败，请确认是 YakYak 导出的 JSON 文件')
     }
   }
