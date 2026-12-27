@@ -27,13 +27,15 @@ class YakYakE2ETest(unittest.TestCase):
         pnpm = shutil.which("pnpm") or "pnpm"
         subprocess.run([pnpm, "build"], check=True)
         cls.server = subprocess.Popen(
-            [pnpm, "preview", "--host", "127.0.0.1", "--port", "4173"],
+            ["node", "node_modules/vite/bin/vite.js", "preview", "--host", "127.0.0.1", "--port", "4173", "--strictPort"],
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
         )
 
         deadline = time.time() + 20
         while time.time() < deadline:
+            if cls.server.poll() is not None:
+                raise RuntimeError("Preview server exited before becoming ready")
             try:
                 with urllib.request.urlopen(BASE_URL, timeout=1) as response:
                     if response.status == 200:
@@ -66,13 +68,18 @@ class YakYakE2ETest(unittest.TestCase):
     def test_default_timer_and_first_onboarding(self):
         context, page = self.new_page()
         try:
-            self.assertTrue(page.get_by_text("说词儿啊！").is_visible())
-            self.assertTrue(page.get_by_text("帮主播盯住说话节奏").is_visible())
-            page.get_by_role("button", name="Close").click()
-            self.assertTrue(page.get_by_text("8").first.is_visible())
+            guide = page.locator(".driver-popover")
+            expect(guide.get_by_text("说词儿啊！", exact=True)).to_be_visible()
+            expect(guide.get_by_text("帮主播盯住说话节奏")).to_be_visible()
+            guide.get_by_role("button", name="Close", exact=True).click()
+            timer = page.locator('[data-guide="timer"]')
+            expect(timer).to_have_text("8")
 
+            page.clock.install()
             page.reload()
-            self.assertFalse(page.get_by_text("帮主播盯住说话节奏").is_visible())
+            expect(timer).to_be_visible()
+            page.clock.run_for(1000)
+            expect(guide).to_be_hidden()
         finally:
             context.close()
 
@@ -80,9 +87,12 @@ class YakYakE2ETest(unittest.TestCase):
         context, page = self.new_page()
         try:
             page.get_by_role("button", name="系统").click()
-            self.assertTrue(page.get_by_role("heading", name="系统").is_visible())
-            self.assertTrue(page.get_by_role("button", name="添加到主屏幕 浏览器菜单也可以添加").is_visible())
-            self.assertTrue(page.get_by_role("button", name="引导 / 帮助 重新查看 YakYak 的使用方式").is_visible())
+            dialog = page.get_by_role("dialog", name="系统")
+            expect(dialog.get_by_role("heading", name="系统")).to_be_visible()
+            install = dialog.get_by_role("button", name="添加到主屏幕")
+            expect(install).to_be_visible()
+            expect(install).to_contain_text("桌面快捷方式权限")
+            expect(dialog.get_by_role("button", name="引导 / 帮助 重新查看 YakYak 的使用方式")).to_be_visible()
         finally:
             context.close()
 
